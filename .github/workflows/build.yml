@@ -1,0 +1,47 @@
+
+name: Build Bangladesh Bus Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "build.yml"
+      - ".github/workflows/build.yml"
+      - "*.zip"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract game ZIP
+        run: |
+          mkdir source
+          unzip -o bangladesh-bus-simulator-optimizer-dec-16-2026-4-02-51-pm.zip -d source
+
+      - name: Install dependencies
+        working-directory: source
+        run: npm install
+
+      - name: Build game
+        working-directory: source
+        run: npm run build
+
+      - name: Package dist folder
+        run: |
+          cd source/dist
+          zip -r ../../dist.zip .
+
+      - name: Upload built game
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bangladesh-Bus-Simulator-dist
+          path: dist.zip
